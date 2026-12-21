@@ -1,6 +1,6 @@
 # Adreno 320 overclock: findings and plan
 
-Preliminary work only. Nothing in S4OC2 changes the GPU. Line numbers refer to JDCTeam/platform_kernel_samsung_jf `621f0149`.
+**Status:** implemented in [S4OC3](S4OC3.md) (switch `gpu_oc`, steps 487.5/500/512.5/525 MHz). Nothing in S4OC2 changes the GPU. Line numbers refer to JDCTeam/platform_kernel_samsung_jf `621f0149`.
 
 ## What the source says
 
@@ -26,7 +26,9 @@ The static `.rate = 975000000` on `pll15_clk` is only metadata and is wrong on A
 
 **Public precedent.** A GitHub code search finds 39 public APQ8064 kernels with `F_GFX3D(487500000, pll15, 1, 2)`, PLL15 at its 975 MHz 8064 setting. Examples are faux123/mako (Nexus 4), faux123/htc-m7 and faux123/flo_nexus7 behind `CONFIG_GPU_OVERCLOCK`, plus showp1984/bricked-mako and DooMLoRD/android_kernel_sony_apq8064. Those chips run PLL15 at 975 MHz anyway, so their change was only a table row. On the AB, PLL15 must actually be reprogrammed.
 
-## Plan (S4OC3, after S4OC2 passes on the phone)
+**What other S4 kernels did.** The AKLU kernel for the S4 (ttimz1313/kernel_samsung_jf) advertises "GPU overclocked to 487 MHz" with GPU voltage control. Its source adds a 487.5 MHz PLL15 row but keeps PLL15 at 900 MHz on APQ8064AB. On an I9505 that row therefore still runs at 450 MHz: a fake overclock, like the S5's 600/657. Its `gpu_vdd_levels` edits the vdd_dig voltage table, but the board S3 limit stays at 1.15 V. faux123's HTC One kernel does the same for AB parts: PLL15 stays at 900 MHz unless the separate `GPU_OVERCLOCK_450` option is set. I found no public report of an APQ8064AB GPU really running above 450 MHz, and no kernel that raised the GPU rail above 1.15 V.
+
+## Plan (implemented as S4OC3)
 
 1. **Boot exactly stock.** PLL15 stays at 900 MHz and the top level stays at 450 MHz.
 2. **Separate opt-in.** Add a new file, `/sys/class/kgsl/kgsl-3d0/gpu_oc`, independent of the CPU `oc_unlock`. It defaults to 0 and resets on reboot.
