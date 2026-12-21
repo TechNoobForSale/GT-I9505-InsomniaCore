@@ -7,7 +7,7 @@
 # on kernel 3.4; newer AK3 ships much newer Magisk utilities that were never tested here.
 set -euo pipefail
 ZIMAGE=$(readlink -f "$1")
-OUT=$(readlink -f "${2:-S4OC3-AnyKernel3-GT-I9505-LOS15.1.zip}")
+OUT=$(readlink -f "${2:-InsomniaCore-S4OC3-GT-I9505-LOS15.1.zip}")
 HERE=$(cd "$(dirname "$0")" && pwd)
 AK3_COMMIT=ae28b9d
 TMP=$(mktemp -d)

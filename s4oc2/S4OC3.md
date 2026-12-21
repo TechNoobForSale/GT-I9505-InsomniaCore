@@ -58,6 +58,6 @@ Two independent `TAG=S4OC3` builds gave identical bytes. `TAG=S4OC2` with the up
 | Image | 17,347,772 | `727521edfddf6127af7ce3b77933d3b573c1728fb3f070d4091835c5d329813e` |
 | zImage | 7,407,032 | `6896e0d33b663a78e90a964ff3e3a557158bca4ae28cfebf0948878d6fa8fee4` |
 | S4OC3-boot.img (owner's ramdisk) | 8,943,636 | `15c5d43b40cb1c1e3cf7d78f843778f9dd51e309148c493203e4983612beccdb` |
-| S4OC3-AnyKernel3-GT-I9505-LOS15.1.zip | 8,648,907 | `d7d2c2e79737b2122dcecbd9f30ffbb908298d24fad27023c4617d07968d6726` (zip timestamps vary; `anykernel/mkzip.sh` rebuilds identical contents) |
+| InsomniaCore-S4OC3-GT-I9505-LOS15.1.zip | 8,648,915 | `3dca2eaf80c4d391b81664ace0b0f541d3a3faf7bb525977c6d010a83c4c74d0` (zip timestamps vary; `anykernel/mkzip.sh` rebuilds identical contents) |
 
 The zip installs only this zImage. Offline, its installer run against the owner's Release 06 + Magisk 16 boot image (AnyKernel3's own magiskboot under qemu) produced a boot image whose kernel equals the zImage and whose header, cmdline and ramdisk equal the original. The only byte difference from `S4OC3-boot.img` is the four `0xFF` bytes after `SEANDROIDENFORCE`, which Magisk's repacker writes as zeros; the bootloader only looks for the string.

@@ -1,6 +1,6 @@
-# S4OC kernel for the Galaxy S4 GT-I9505 (LineageOS 15.1)
+# GT-I9505 InsomniaCore
 
-A kernel for the Galaxy S4 GT-I9505 (jfltexx, Snapdragon 600 APQ8064AB, Krait 300 + Adreno 320) on LineageOS 15.1 / Android 8.1. The base is the JDCTeam SIDEcore 2.17 kernel from JDCTeam Optimized LineageOS 15.1 Release 06. On top of that it adds an **opt-in CPU overclock** and an **opt-in GPU overclock that really changes the GPU clock**, both controllable from SmartPack.
+InsomniaCore is a kernel for the Galaxy S4 GT-I9505 (jfltexx, Snapdragon 600 APQ8064AB, Krait 300 + Adreno 320) on LineageOS 15.1 / Android 8.1. The base is the JDCTeam SIDEcore 2.17 kernel from JDCTeam Optimized LineageOS 15.1 Release 06. On top of that it adds an **opt-in CPU overclock** and an **opt-in GPU overclock that really changes the GPU clock**, both controllable from SmartPack.
 
 **Current release: S4OC3.** It boots and works on hardware (tested 2026-12-21). Every GPU step was confirmed with the SoC's own clock counter, and 3DMark Ice Storm Unlimited at 2052 MHz CPU + 500 MHz GPU gains about 6 % in graphics. Steps 3 and 4 (512.5 and 525 MHz) have not been load-tested yet.
 
@@ -43,7 +43,7 @@ The installer replaces **only the kernel**. Your ROM's ramdisk, boot command lin
 ## Install
 
 1. In TWRP: **Backup > Boot**. This is your way back.
-2. Install `S4OC3-AnyKernel3-GT-I9505-LOS15.1.zip`.
+2. Install `InsomniaCore-S4OC3-GT-I9505-LOS15.1.zip`.
 3. Optional, for the 95 °C throttle: install `S4OC2-thermald-95C.zip`. `S4OC2-thermald-RESTORE.zip` puts the ROM's thermald config back.
 4. Reboot.
 
