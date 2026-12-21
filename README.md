@@ -1,5 +1,9 @@
 # Galaxy S4 GT-I9505 · SIDEcore s4oc1
 
+## S4OC2 (Claude, this branch)
+
+S4OC2 replaces OC1. It boots locked at the stock 1890 MHz, and OC needs the explicit `oc_unlock` switch (1971, 2052 or 2133 MHz depending on PVS, 1.35 V ceiling). It comes with a separate reversible 95 °C thermald zip. Built and checked offline, with a byte-reproducible build. **Not yet tested on the phone.** See [s4oc2/README.md](s4oc2/README.md) and the [GPU overclock plan](s4oc2/GPU-OC-PLAN.md).
+
 **Withdrawn after two boot freezes. Do not flash either OC1 image.** See the [source and boot investigation](AUDIT.md) before making any more changes. The stock policy cap in OC1 can be raised by an ordinary privileged service restoring the advertised maximum. The specific cause of the freezes remains unconfirmed.
 
 This is the JDCTeam Optimized LineageOS 15.1 Release 06 project for the GT-I9505, APQ8064AB speed bin 2 / PVS2. The original source revisions, failed experimental patch and build scripts remain available for analysis. No OC release has passed hardware validation.

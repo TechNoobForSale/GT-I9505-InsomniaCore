@@ -1,0 +1,405 @@
+diff --git a/arch/arm/mach-msm/acpuclock-8064.c b/arch/arm/mach-msm/acpuclock-8064.c
+index c80d983..57cdc60 100644
+--- a/arch/arm/mach-msm/acpuclock-8064.c
++++ b/arch/arm/mach-msm/acpuclock-8064.c
+@@ -47,7 +47,7 @@ static struct scalable scalable[] __initdata = {
+ 		.aux_clk_sel = 3,
+ 		.sec_clk_sel = 2,
+ 		.l2cpmr_iaddr = 0x4501,
+-		.vreg[VREG_CORE] = { "krait0", 1300000 },
++		.vreg[VREG_CORE] = { "krait0", 1350000 },
+ 		.vreg[VREG_MEM]  = { "krait0_mem", 1150000 },
+ 		.vreg[VREG_DIG]  = { "krait0_dig", 1150000 },
+ 		.vreg[VREG_HFPLL_A] = { "krait0_hfpll", 1800000 },
+@@ -58,7 +58,7 @@ static struct scalable scalable[] __initdata = {
+ 		.aux_clk_sel = 3,
+ 		.sec_clk_sel = 2,
+ 		.l2cpmr_iaddr = 0x5501,
+-		.vreg[VREG_CORE] = { "krait1", 1300000 },
++		.vreg[VREG_CORE] = { "krait1", 1350000 },
+ 		.vreg[VREG_MEM]  = { "krait1_mem", 1150000 },
+ 		.vreg[VREG_DIG]  = { "krait1_dig", 1150000 },
+ 		.vreg[VREG_HFPLL_A] = { "krait1_hfpll", 1800000 },
+@@ -69,7 +69,7 @@ static struct scalable scalable[] __initdata = {
+ 		.aux_clk_sel = 3,
+ 		.sec_clk_sel = 2,
+ 		.l2cpmr_iaddr = 0x6501,
+-		.vreg[VREG_CORE] = { "krait2", 1300000 },
++		.vreg[VREG_CORE] = { "krait2", 1350000 },
+ 		.vreg[VREG_MEM]  = { "krait2_mem", 1150000 },
+ 		.vreg[VREG_DIG]  = { "krait2_dig", 1150000 },
+ 		.vreg[VREG_HFPLL_A] = { "krait2_hfpll", 1800000 },
+@@ -80,7 +80,7 @@ static struct scalable scalable[] __initdata = {
+ 		.aux_clk_sel = 3,
+ 		.sec_clk_sel = 2,
+ 		.l2cpmr_iaddr = 0x7501,
+-		.vreg[VREG_CORE] = { "krait3", 1300000 },
++		.vreg[VREG_CORE] = { "krait3", 1350000 },
+ 		.vreg[VREG_MEM]  = { "krait3_mem", 1150000 },
+ 		.vreg[VREG_DIG]  = { "krait3_dig", 1150000 },
+ 		.vreg[VREG_HFPLL_A] = { "krait3_hfpll", 1800000 },
+@@ -522,6 +522,9 @@ static struct acpu_level tbl_PVS0_2000MHz[] __initdata = {
+ 	{ 1, {  1674000, HFPLL, 1, 0x3E }, L2(14), 1175000 },
+ 	{ 1, {  1782000, HFPLL, 1, 0x42 }, L2(14), 1225000 },
+ 	{ 1, {  1890000, HFPLL, 1, 0x46 }, L2(14), 1287500 },
++	/* S4OC: optional overclock rows (use_for_scaling = 2). Hidden
++	 * behind /sys/devices/system/cpu/cpufreq/oc_unlock, off at boot. */
++	{ 2, {  1971000, HFPLL, 1, 0x49 }, L2(14), 1325000 },
+ 	{ 0, { 0 } }
+ };
+ 
+@@ -550,6 +553,10 @@ static struct acpu_level tbl_PVS1_2000MHz[] __initdata = {
+ 	{ 1, {  1674000, HFPLL, 1, 0x3E }, L2(14), 1137500 },
+ 	{ 1, {  1782000, HFPLL, 1, 0x42 }, L2(14), 1187500 },
+ 	{ 1, {  1890000, HFPLL, 1, 0x46 }, L2(14), 1250000 },
++	/* S4OC: optional overclock rows (use_for_scaling = 2). Hidden
++	 * behind /sys/devices/system/cpu/cpufreq/oc_unlock, off at boot. */
++	{ 2, {  1971000, HFPLL, 1, 0x49 }, L2(14), 1287500 },
++	{ 2, {  2052000, HFPLL, 1, 0x4C }, L2(14), 1325000 },
+ 	{ 0, { 0 } }
+ };
+ 
+@@ -578,6 +585,11 @@ static struct acpu_level tbl_PVS2_2000MHz[] __initdata = {
+ 	{ 1, {  1674000, HFPLL, 1, 0x3E }, L2(14), 1112500 },
+ 	{ 1, {  1782000, HFPLL, 1, 0x42 }, L2(14), 1162500 },
+ 	{ 1, {  1890000, HFPLL, 1, 0x46 }, L2(14), 1212500 },
++	/* S4OC: optional overclock rows (use_for_scaling = 2). Hidden
++	 * behind /sys/devices/system/cpu/cpufreq/oc_unlock, off at boot. */
++	{ 2, {  1971000, HFPLL, 1, 0x49 }, L2(14), 1250000 },
++	{ 2, {  2052000, HFPLL, 1, 0x4C }, L2(14), 1287500 },
++	{ 2, {  2133000, HFPLL, 1, 0x4F }, L2(14), 1325000 },
+ 	{ 0, { 0 } }
+ };
+ 
+@@ -606,6 +618,11 @@ static struct acpu_level tbl_PVS3_2000MHz[] __initdata = {
+ 	{ 1, {  1674000, HFPLL, 1, 0x3E }, L2(14), 1087500 },
+ 	{ 1, {  1782000, HFPLL, 1, 0x42 }, L2(14), 1137500 },
+ 	{ 1, {  1890000, HFPLL, 1, 0x46 }, L2(14), 1175000 },
++	/* S4OC: optional overclock rows (use_for_scaling = 2). Hidden
++	 * behind /sys/devices/system/cpu/cpufreq/oc_unlock, off at boot. */
++	{ 2, {  1971000, HFPLL, 1, 0x49 }, L2(14), 1212500 },
++	{ 2, {  2052000, HFPLL, 1, 0x4C }, L2(14), 1250000 },
++	{ 2, {  2133000, HFPLL, 1, 0x4F }, L2(14), 1287500 },
+ 	{ 0, { 0 } }
+ };
+ 
+@@ -634,6 +651,11 @@ static struct acpu_level tbl_PVS4_2000MHz[] __initdata = {
+ 	{ 1, {  1674000, HFPLL, 1, 0x3E }, L2(14), 1075000 },
+ 	{ 1, {  1782000, HFPLL, 1, 0x42 }, L2(14), 1112500 },
+ 	{ 1, {  1890000, HFPLL, 1, 0x46 }, L2(14), 1150000 },
++	/* S4OC: optional overclock rows (use_for_scaling = 2). Hidden
++	 * behind /sys/devices/system/cpu/cpufreq/oc_unlock, off at boot. */
++	{ 2, {  1971000, HFPLL, 1, 0x49 }, L2(14), 1187500 },
++	{ 2, {  2052000, HFPLL, 1, 0x4C }, L2(14), 1225000 },
++	{ 2, {  2133000, HFPLL, 1, 0x4F }, L2(14), 1262500 },
+ 	{ 0, { 0 } }
+ };
+ 
+@@ -662,6 +684,11 @@ static struct acpu_level tbl_PVS5_2000MHz[] __initdata = {
+ 	{ 1, {  1674000, HFPLL, 1, 0x3E }, L2(14), 1050000 },
+ 	{ 1, {  1782000, HFPLL, 1, 0x42 }, L2(14), 1087500 },
+ 	{ 1, {  1890000, HFPLL, 1, 0x46 }, L2(14), 1125000 },
++	/* S4OC: optional overclock rows (use_for_scaling = 2). Hidden
++	 * behind /sys/devices/system/cpu/cpufreq/oc_unlock, off at boot. */
++	{ 2, {  1971000, HFPLL, 1, 0x49 }, L2(14), 1162500 },
++	{ 2, {  2052000, HFPLL, 1, 0x4C }, L2(14), 1200000 },
++	{ 2, {  2133000, HFPLL, 1, 0x4F }, L2(14), 1237500 },
+ 	{ 0, { 0 } }
+ };
+ 
+@@ -690,6 +717,11 @@ static struct acpu_level tbl_PVS6_2000MHz[] __initdata = {
+ 	{ 1, {  1674000, HFPLL, 1, 0x3E }, L2(14), 1025000 },
+ 	{ 1, {  1782000, HFPLL, 1, 0x42 }, L2(14), 1062500 },
+ 	{ 1, {  1890000, HFPLL, 1, 0x46 }, L2(14), 1100000 },
++	/* S4OC: optional overclock rows (use_for_scaling = 2). Hidden
++	 * behind /sys/devices/system/cpu/cpufreq/oc_unlock, off at boot. */
++	{ 2, {  1971000, HFPLL, 1, 0x49 }, L2(14), 1137500 },
++	{ 2, {  2052000, HFPLL, 1, 0x4C }, L2(14), 1175000 },
++	{ 2, {  2133000, HFPLL, 1, 0x4F }, L2(14), 1212500 },
+ 	{ 0, { 0 } }
+ };
+ 
+diff --git a/arch/arm/mach-msm/acpuclock-krait.c b/arch/arm/mach-msm/acpuclock-krait.c
+index f6837b0..c656c60 100644
+--- a/arch/arm/mach-msm/acpuclock-krait.c
++++ b/arch/arm/mach-msm/acpuclock-krait.c
+@@ -440,6 +440,30 @@ static int calculate_vdd_dig(const struct acpu_level *tgt)
+ static bool enable_boost = true;
+ module_param_named(boost, enable_boost, bool, S_IRUGO | S_IWUSR);
+ 
++/*
++ * S4OC: rows with use_for_scaling == 2 are optional overclock levels.
++ * They stay in the frequency table, but cpufreq caps every policy at
++ * stock_max_khz until oc_unlocked is set through
++ * /sys/devices/system/cpu/cpufreq/oc_unlock. The lock is on at every boot.
++ */
++static unsigned long stock_max_khz;
++static bool oc_unlocked;
++
++unsigned long acpuclk_krait_stock_max_khz(void)
++{
++	return stock_max_khz;
++}
++
++bool acpuclk_krait_oc_unlocked(void)
++{
++	return oc_unlocked;
++}
++
++void acpuclk_krait_set_oc_unlocked(bool unlocked)
++{
++	oc_unlocked = unlocked;
++}
++
+ static int calculate_vdd_core(const struct acpu_level *tgt)
+ {
+ 	return tgt->vdd_core + (enable_boost ? drv.boost_uv : 0);
+@@ -945,7 +969,7 @@ static void __init bus_init(const struct l2_level *l2_level)
+ #ifdef CONFIG_CPU_VOLTAGE_TABLE
+ 
+ #define HFPLL_MIN_VDD		 600000
+-#define HFPLL_MAX_VDD		1450000
++#define HFPLL_MAX_VDD		1350000	/* = Krait regulator ceiling */
+ 
+ ssize_t acpuclk_get_vdd_levels_str(char *buf) {
+ 
+@@ -970,16 +994,23 @@ void acpuclk_set_vdd(unsigned int khz, int vdd_uv) {
+ 
+ 	int i;
+ 	unsigned int new_vdd_uv;
++	/*
++	 * S4OC: the table value gets boost_uv added at runtime, so cap the
++	 * table at the regulator ceiling minus the boost. Otherwise a value
++	 * the editor accepted could never be applied (regulator_set_voltage
++	 * fails and that frequency step is silently skipped).
++	 */
++	unsigned int max_uv = HFPLL_MAX_VDD - (enable_boost ? drv.boost_uv : 0);
+ 
+ 	mutex_lock(&driver_lock);
+ 
+ 	for (i = 0; drv.acpu_freq_tbl[i].speed.khz; i++) {
+ 		if (khz == 0)
+ 			new_vdd_uv = min(max((unsigned int)(drv.acpu_freq_tbl[i].vdd_core + vdd_uv),
+-				(unsigned int)HFPLL_MIN_VDD), (unsigned int)HFPLL_MAX_VDD);
++				(unsigned int)HFPLL_MIN_VDD), max_uv);
+ 		else if ( drv.acpu_freq_tbl[i].speed.khz == khz)
+ 			new_vdd_uv = min(max((unsigned int)vdd_uv,
+-				(unsigned int)HFPLL_MIN_VDD), (unsigned int)HFPLL_MAX_VDD);
++				(unsigned int)HFPLL_MIN_VDD), max_uv);
+ 		else
+ 			continue;
+ 
+@@ -1058,6 +1089,9 @@ static int __cpuinit acpuclk_cpu_callback(struct notifier_block *nfb,
+ 	switch (action & ~CPU_TASKS_FROZEN) {
+ 	case CPU_DEAD:
+ 		prev_khz[cpu] = acpuclk_krait_get_rate(cpu);
++		if (!oc_unlocked && stock_max_khz &&
++		    prev_khz[cpu] > stock_max_khz)
++			prev_khz[cpu] = stock_max_khz;
+ 		/* Fall through. */
+ 	case CPU_UP_CANCELED:
+ 		acpuclk_krait_set_rate(cpu, hot_unplug_khz, SETRATE_HOTPLUG);
+@@ -1240,6 +1274,17 @@ static void __init drv_data_init(struct device *dev,
+ #endif
+ 	acpuclk_krait_data.power_collapse_khz = params->stby_khz;
+ 	acpuclk_krait_data.wait_for_irq_khz = params->stby_khz;
++
++	{
++		const struct acpu_level *l;
++
++		for (l = drv.acpu_freq_tbl; l->speed.khz != 0; l++)
++			if (l->use_for_scaling == 1 &&
++			    l->speed.khz > stock_max_khz)
++				stock_max_khz = l->speed.khz;
++		dev_info(dev, "S4OC: stock max %lu KHz, OC locked\n",
++			 stock_max_khz);
++	}
+ }
+ 
+ static void __init hw_init(void)
+diff --git a/arch/arm/mach-msm/acpuclock.h b/arch/arm/mach-msm/acpuclock.h
+index 510a62e..a13158f 100644
+--- a/arch/arm/mach-msm/acpuclock.h
++++ b/arch/arm/mach-msm/acpuclock.h
+@@ -90,4 +90,9 @@ unsigned long acpuclk_wait_for_irq(void);
+  */
+ void acpuclk_register(struct acpuclk_data *data);
+ 
++/* S4OC: optional Krait overclock rows (acpuclock-krait.c). */
++unsigned long acpuclk_krait_stock_max_khz(void);
++bool acpuclk_krait_oc_unlocked(void);
++void acpuclk_krait_set_oc_unlocked(bool unlocked);
++
+ #endif /*__ARCH_ARM_MACH_MSM_ACPUCLOCK_H*/
+diff --git a/arch/arm/mach-msm/board-8064-regulator.c b/arch/arm/mach-msm/board-8064-regulator.c
+index 4cb429a..fb251bd 100644
+--- a/arch/arm/mach-msm/board-8064-regulator.c
++++ b/arch/arm/mach-msm/board-8064-regulator.c
+@@ -728,15 +728,15 @@ mpq8064_gpio_regulator_pdata[] __devinitdata = {
+ /* SAW regulator constraints */
+ struct regulator_init_data msm8064_saw_regulator_pdata_8921_s5 =
+ 	/*	      ID  vreg_name	       min_uV   max_uV */
+-	SAW_VREG_INIT(S5, "8921_s5",	       600000, 1300000);
++	SAW_VREG_INIT(S5, "8921_s5",	       600000, 1350000);
+ struct regulator_init_data msm8064_saw_regulator_pdata_8921_s6 =
+-	SAW_VREG_INIT(S6, "8921_s6",	       600000, 1300000);
++	SAW_VREG_INIT(S6, "8921_s6",	       600000, 1350000);
+ 
+ struct regulator_init_data msm8064_saw_regulator_pdata_8821_s0 =
+ 	/*	      ID       vreg_name	min_uV  max_uV */
+-	SAW_VREG_INIT(8821_S0, "8821_s0",       600000, 1300000);
++	SAW_VREG_INIT(8821_S0, "8821_s0",       600000, 1350000);
+ struct regulator_init_data msm8064_saw_regulator_pdata_8821_s1 =
+-	SAW_VREG_INIT(8821_S1, "8821_s1",       600000, 1300000);
++	SAW_VREG_INIT(8821_S1, "8821_s1",       600000, 1350000);
+ 
+ /* PM8921 regulator constraints */
+ struct pm8xxx_regulator_platform_data
+diff --git a/arch/arm/mach-msm/board-jf_eur.c b/arch/arm/mach-msm/board-jf_eur.c
+index 053156d..90e309f 100644
+--- a/arch/arm/mach-msm/board-jf_eur.c
++++ b/arch/arm/mach-msm/board-jf_eur.c
+@@ -3263,10 +3263,10 @@ static struct platform_device msm_tsens_device = {
+ static struct msm_thermal_data msm_thermal_pdata = {
+ 	.sensor_id = 7,
+ 	.poll_ms = 250,
+-	.limit_temp_degC = 70,
++	.limit_temp_degC = 95,		/* S4OC: was 70 */
+ 	.temp_hysteresis_degC = 10,
+ 	.freq_step = 2,
+-	.core_limit_temp_degC = 80,
++	.core_limit_temp_degC = 100,	/* S4OC: was 80 */
+ 	.core_temp_hysteresis_degC = 10,
+ 	.core_control_mask = 0xe,
+ };
+diff --git a/arch/arm/mach-msm/cpufreq.c b/arch/arm/mach-msm/cpufreq.c
+index f016fdc..0b8db61 100644
+--- a/arch/arm/mach-msm/cpufreq.c
++++ b/arch/arm/mach-msm/cpufreq.c
+@@ -81,6 +81,28 @@ struct cpu_freq {
+ 
+ static DEFINE_PER_CPU(struct cpu_freq, cpu_freq_info);
+ 
++/*
++ * S4OC: per-CPU hardware maximum (top of the frequency table, OC rows
++ * included). While /sys/devices/system/cpu/cpufreq/oc_unlock is 0 (the
++ * boot default), policy->cpuinfo.max_freq is the stock maximum, so
++ * cpuinfo_max_freq, the verify step, every governor and daemons that
++ * restore "the maximum" all stay at stock. Requests above stock made while
++ * locked are clamped like any other out-of-range request and are not
++ * remembered: unlock first, then pick the frequency.
++ */
++static DEFINE_PER_CPU(unsigned int, oc_hw_max);
++static DEFINE_MUTEX(oc_unlock_mutex);
++
++static unsigned int oc_policy_ceiling(unsigned int cpu)
++{
++	unsigned int hw = per_cpu(oc_hw_max, cpu);
++	unsigned int stock = acpuclk_krait_stock_max_khz();
++
++	if (acpuclk_krait_oc_unlocked() || !stock || stock >= hw)
++		return hw;
++	return stock;
++}
++
+ 
+ #ifdef CONFIG_SEC_DVFS
+ #ifdef CONFIG_SEC_DVFS_BOOSTER
+@@ -413,6 +435,11 @@ static int __cpuinit msm_cpufreq_init(struct cpufreq_policy *policy)
+ 	policy->max = CONFIG_MSM_CPU_FREQ_MAX;
+ #endif
+ 
++	per_cpu(oc_hw_max, policy->cpu) = policy->cpuinfo.max_freq;
++	policy->cpuinfo.max_freq = oc_policy_ceiling(policy->cpu);
++	if (policy->max > policy->cpuinfo.max_freq)
++		policy->max = policy->cpuinfo.max_freq;
++
+ 	if (is_clk)
+ 		cur_freq = clk_get_rate(cpu_clk[policy->cpu])/1000;
+ 	else
+@@ -727,6 +754,45 @@ static struct platform_driver msm_cpufreq_plat_driver = {
+ 	},
+ };
+ 
++static ssize_t show_oc_unlock(struct kobject *kobj,
++			      struct attribute *attr, char *buf)
++{
++	return sprintf(buf, "%d\n", acpuclk_krait_oc_unlocked() ? 1 : 0);
++}
++
++static ssize_t store_oc_unlock(struct kobject *kobj, struct attribute *attr,
++			       const char *buf, size_t count)
++{
++	unsigned int val, cpu;
++
++	if (sscanf(buf, "%u", &val) != 1 || val > 1)
++		return -EINVAL;
++
++	mutex_lock(&oc_unlock_mutex);
++	if (!!val != acpuclk_krait_oc_unlocked()) {
++		acpuclk_krait_set_oc_unlocked(!!val);
++		pr_info("S4OC: CPU overclock %s by %s (pid %d)\n",
++			val ? "unlocked" : "locked", current->comm,
++			task_pid_nr(current));
++		get_online_cpus();
++		for_each_online_cpu(cpu) {
++			struct cpufreq_policy *policy = cpufreq_cpu_get(cpu);
++
++			if (!policy)
++				continue;
++			policy->cpuinfo.max_freq = oc_policy_ceiling(cpu);
++			cpufreq_cpu_put(policy);
++			cpufreq_update_policy(cpu);
++		}
++		put_online_cpus();
++	}
++	mutex_unlock(&oc_unlock_mutex);
++	return count;
++}
++
++static struct global_attr oc_unlock_attr =
++	__ATTR(oc_unlock, 0644, show_oc_unlock, store_oc_unlock);
++
+ static int __init msm_cpufreq_register(void)
+ {
+ 	int cpu;
+@@ -739,6 +805,9 @@ static int __init msm_cpufreq_register(void)
+ 	platform_driver_probe(&msm_cpufreq_plat_driver, msm_cpufreq_probe);
+ 	msm_cpufreq_wq = alloc_workqueue("msm-cpufreq", WQ_HIGHPRI, 0);
+ 	register_hotcpu_notifier(&msm_cpufreq_cpu_notifier);
++	if (cpufreq_global_kobject &&
++	    sysfs_create_file(cpufreq_global_kobject, &oc_unlock_attr.attr))
++		pr_err("S4OC: cannot create oc_unlock\n");
+ 	return cpufreq_register_driver(&msm_cpufreq_driver);
+ }
+ 
+diff --git a/drivers/thermal/msm_thermal.c b/drivers/thermal/msm_thermal.c
+index 177ebff..61c3ccd 100644
+--- a/drivers/thermal/msm_thermal.c
++++ b/drivers/thermal/msm_thermal.c
+@@ -33,6 +33,8 @@ static bool core_control_enabled;
+ static uint32_t cpus_offlined;
+ static DEFINE_MUTEX(core_control_mutex);
+ 
++extern unsigned long acpuclk_krait_stock_max_khz(void);
++
+ static int limit_idx;
+ static int limit_idx_low;
+ static int limit_idx_high;
+@@ -55,6 +57,16 @@ static int msm_thermal_get_freq_table(void)
+ 
+ 	limit_idx_low = 0;
+ 	limit_idx_high = limit_idx = i - 1;
++	/*
++	 * S4OC: step down from the stock maximum, not from the optional
++	 * overclock rows at the top of the table, so the first mitigation
++	 * step is always a real reduction. Clearing the limit still
++	 * restores MSM_CPUFREQ_NO_LIMIT.
++	 */
++	while (limit_idx_high > 0 && acpuclk_krait_stock_max_khz() &&
++	       table[limit_idx_high].frequency > acpuclk_krait_stock_max_khz())
++		limit_idx_high--;
++	limit_idx = limit_idx_high;
+ 	BUG_ON(limit_idx_high <= 0 || limit_idx_high <= limit_idx_low);
+ fail:
+ 	return ret;
