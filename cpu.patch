@@ -1,0 +1,140 @@
+diff --git a/arch/arm/mach-msm/acpuclock-8064.c b/arch/arm/mach-msm/acpuclock-8064.c
+index c80d9836..415c6156 100644
+--- a/arch/arm/mach-msm/acpuclock-8064.c
++++ b/arch/arm/mach-msm/acpuclock-8064.c
+@@ -578,6 +578,15 @@ static struct acpu_level tbl_PVS2_2000MHz[] __initdata = {
+ 	{ 1, {  1674000, HFPLL, 1, 0x3E }, L2(14), 1112500 },
+ 	{ 1, {  1782000, HFPLL, 1, 0x42 }, L2(14), 1162500 },
+ 	{ 1, {  1890000, HFPLL, 1, 0x46 }, L2(14), 1212500 },
++#ifdef CONFIG_MACH_JF_EUR
++	/* Speed bin 2, PVS2 only. The driver adds up to 25 mV boost.
++	 * Keep L2 and the regulator ceiling unchanged. Experimental OPPs.
++	 */
++	{ 1, {  1971000, HFPLL, 1, 0x49 }, L2(14), 1225000 },
++	{ 1, {  2133000, HFPLL, 1, 0x4F }, L2(14), 1250000 },
++	{ 1, {  2268000, HFPLL, 1, 0x54 }, L2(14), 1262500 },
++	{ 1, {  2349000, HFPLL, 1, 0x57 }, L2(14), 1275000 },
++#endif
+ 	{ 0, { 0 } }
+ };
+ 
+diff --git a/arch/arm/mach-msm/acpuclock-krait.c b/arch/arm/mach-msm/acpuclock-krait.c
+index f6837b0c..163dba18 100644
+--- a/arch/arm/mach-msm/acpuclock-krait.c
++++ b/arch/arm/mach-msm/acpuclock-krait.c
+@@ -531,6 +531,13 @@ static int acpuclk_krait_set_rate(int cpu, unsigned long rate,
+ 	vdd_data.vdd_mem  = calculate_vdd_mem(tgt);
+ 	vdd_data.vdd_dig  = calculate_vdd_dig(tgt);
+ 	vdd_data.vdd_core = calculate_vdd_core(tgt) + minus_vc;
++#ifdef CONFIG_MACH_JF_EUR
++	if (rate > 1890000 && (vdd_data.vdd_core < 600000 ||
++	    vdd_data.vdd_core > drv.scalable[cpu].vreg[VREG_CORE].max_vdd)) {
++		rc = -ERANGE;
++		goto out;
++	}
++#endif
+ 	vdd_data.ua_core = tgt->ua_core;
+ 
+ 	/* Disable AVS before voltage switch */
+@@ -1058,6 +1065,11 @@ static int __cpuinit acpuclk_cpu_callback(struct notifier_block *nfb,
+ 	switch (action & ~CPU_TASKS_FROZEN) {
+ 	case CPU_DEAD:
+ 		prev_khz[cpu] = acpuclk_krait_get_rate(cpu);
++#ifdef CONFIG_MACH_JF_EUR
++		/* Do not restore an OC before cpufreq and thermal policy are live. */
++		if (prev_khz[cpu] > 1890000)
++			prev_khz[cpu] = 1890000;
++#endif
+ 		/* Fall through. */
+ 	case CPU_UP_CANCELED:
+ 		acpuclk_krait_set_rate(cpu, hot_unplug_khz, SETRATE_HOTPLUG);
+diff --git a/arch/arm/mach-msm/cpufreq.c b/arch/arm/mach-msm/cpufreq.c
+index f016fdcb..99b82831 100644
+--- a/arch/arm/mach-msm/cpufreq.c
++++ b/arch/arm/mach-msm/cpufreq.c
+@@ -190,6 +190,10 @@ static int set_cpu_freq(struct cpufreq_policy *policy, unsigned int new_freq,
+ 		}
+ 	}
+ 
++#ifdef CONFIG_MACH_JF_EUR
++	/* A queued target or boost must not outrun the effective policy. */
++	new_freq = min(new_freq, policy->max);
++#endif
+ 	/* limits applied above must be in cpufreq table */
+ 	table = cpufreq_frequency_get_table(policy->cpu);
+ 	if (cpufreq_frequency_table_target(policy, table, new_freq,
+@@ -413,6 +417,10 @@ static int __cpuinit msm_cpufreq_init(struct cpufreq_policy *policy)
+ 	policy->max = CONFIG_MSM_CPU_FREQ_MAX;
+ #endif
+ 
++#ifdef CONFIG_MACH_JF_EUR
++	/* Keep the extended table visible, but start the first governor at stock. */
++	policy->max = min(policy->max, 1890000U);
++#endif
+ 	if (is_clk)
+ 		cur_freq = clk_get_rate(cpu_clk[policy->cpu])/1000;
+ 	else
+diff --git a/drivers/cpufreq/cpufreq.c b/drivers/cpufreq/cpufreq.c
+index 863f8ef2..fb544ce8 100644
+--- a/drivers/cpufreq/cpufreq.c
++++ b/drivers/cpufreq/cpufreq.c
+@@ -19,6 +19,7 @@
+ #include <linux/module.h>
+ #include <linux/init.h>
+ #include <linux/notifier.h>
++#include <linux/capability.h>
+ #include <linux/cpufreq.h>
+ #include <linux/delay.h>
+ #include <linux/interrupt.h>
+@@ -449,7 +450,39 @@ static ssize_t store_##file_name					\
+ }
+ 
+ store_one(scaling_min_freq, min);
++#ifdef CONFIG_MACH_JF_EUR
++/* Only a deliberate, exact scaling_max_freq write can authorize OC.
++ * The per-CPU limit starts at zero (stock) on every boot. Policy writes
++ * run under the cpufreq policy lock. No persistent setting is created.
++ */
++static DEFINE_PER_CPU(unsigned int, jf_oc_limit);
++store_one(jf_max_freq, max);
++static ssize_t store_scaling_max_freq(struct cpufreq_policy *policy,
++				      const char *buf, size_t count)
++{
++	unsigned int req, cpu = policy->cpu;
++	unsigned int old = per_cpu(jf_oc_limit, cpu);
++	ssize_t ret;
++
++	if (kstrtouint(buf, 10, &req))
++		return -EINVAL;
++	if (req > 1890000) {
++		if (req > policy->cpuinfo.max_freq ||
++		    (req != 1971000 && req != 2133000 &&
++		     req != 2268000 && req != 2349000))
++			return -EINVAL;
++		if (!capable(CAP_SYS_ADMIN))
++			return -EPERM;
++	}
++	per_cpu(jf_oc_limit, cpu) = req > 1890000 ? req : 0;
++	ret = store_jf_max_freq(policy, buf, count);
++	if (ret < 0)
++		per_cpu(jf_oc_limit, cpu) = old;
++	return ret;
++}
++#else
+ store_one(scaling_max_freq, max);
++#endif
+ 
+ /**
+  * show_cpuinfo_cur_freq - current CPU frequency as detected by hardware
+@@ -1863,6 +1896,11 @@ static int __cpufreq_set_policy(struct cpufreq_policy *data,
+ 	if (ret)
+ 		goto error_out;
+ 
++#ifdef CONFIG_MACH_JF_EUR
++	/* A governor, notifier or minimum request must not opt in to OC. */
++	cpufreq_verify_within_limits(policy, policy->cpuinfo.min_freq,
++		max(1890000U, per_cpu(jf_oc_limit, policy->cpu)));
++#endif
+ 	/* notification of the new policy */
+ 	blocking_notifier_call_chain(&cpufreq_policy_notifier_list,
+ 			CPUFREQ_NOTIFY, policy);

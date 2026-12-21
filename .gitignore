@@ -1,0 +1,10 @@
+platform_kernel_samsung_jf
+AromaInstaller
+android_device_samsung_jflte
+manifests
+downloads/
+builds/
+backups/
+*.img
+*.tar
+*.zip

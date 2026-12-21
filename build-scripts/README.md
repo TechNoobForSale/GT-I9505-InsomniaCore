@@ -1,0 +1,1 @@
+Use setup.sh, build.sh and repack.py as described in ../README.md. compile.ps1, task.py, init.sh, recover.py and mk.py are retained only for historical QEMU experiments. The active build uses native Linux under WSL2.
