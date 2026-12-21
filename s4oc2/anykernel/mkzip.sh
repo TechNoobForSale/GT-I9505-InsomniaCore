@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the S4OC3 TWRP-flashable AnyKernel3 zip from a built zImage.
+# Build the Insomniac-S4 TWRP-flashable AnyKernel3 zip from a built zImage.
 # usage: ./s4oc2/anykernel/mkzip.sh <path/to/zImage> [output.zip]
 #
 # AnyKernel3 is pinned to osm0sis/AnyKernel3 ae28b9d (2021-12-05), whose tools are
@@ -7,7 +7,7 @@
 # on kernel 3.4; newer AK3 ships much newer Magisk utilities that were never tested here.
 set -euo pipefail
 ZIMAGE=$(readlink -f "$1")
-OUT=$(readlink -f "${2:-InsomniaCore-S4OC3-GT-I9505-LOS15.1.zip}")
+OUT=$(readlink -f "${2:-Insomniac-S4-S4OC4-GT-I9505-LOS15.1.zip}")
 HERE=$(cd "$(dirname "$0")" && pwd)
 AK3_COMMIT=ae28b9d
 TMP=$(mktemp -d)

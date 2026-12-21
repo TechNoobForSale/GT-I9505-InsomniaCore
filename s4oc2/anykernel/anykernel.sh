@@ -1,13 +1,13 @@
 # AnyKernel3 Ramdisk Mod Script
 # osm0sis @ xda-developers
-# InsomniaCore S4OC3 kernel-only installer for the Galaxy S4 GT-I9505 (jfltexx) on LineageOS 15.1.
+# Insomniac-S4 (S4OC4) kernel-only installer for the Galaxy S4 GT-I9505 (jfltexx) on LineageOS 15.1.
 # Only the kernel (zImage) is replaced. The ROM's ramdisk, cmdline and boot header,
 # including Magisk, are left exactly as they are.
 
 ## AnyKernel setup
 # begin properties
 properties() { '
-kernel.string=GT-I9505 InsomniaCore S4OC3 (SIDEcore 2.17 base, JDCTeam) - opt-in CPU and GPU OC, boots stock
+kernel.string=Insomniac-S4 S4OC4 for GT-I9505 by TechNoob (JDCTeam SIDEcore base) - opt-in CPU and GPU OC, boots stock
 do.devicecheck=1
 do.modules=0
 do.systemless=0
@@ -33,7 +33,7 @@ ramdisk_compression=auto;
 . tools/ak3-core.sh;
 
 
-## S4OC3: refuse other jf variants (the kernel is built with CONFIG_MACH_JF_EUR)
+## Refuse other jf variants (the kernel is built with CONFIG_MACH_JF_EUR)
 bl=$(getprop ro.boot.bootloader 2>/dev/null);
 [ "$bl" ] || bl=$(getprop ro.bootloader 2>/dev/null);
 [ "$bl" ] || bl=$(grep -o 'androidboot.bootloader=[^ ]*' /proc/cmdline 2>/dev/null | cut -d= -f2);

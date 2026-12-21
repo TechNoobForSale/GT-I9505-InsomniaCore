@@ -36,6 +36,8 @@ OC rows per PVS, as table values (add 25 mV at runtime on PVS1 to PVS6):
 
 The earlier 2268 and 2349 MHz targets were dropped. On PVS2 they would need roughly 1.41 V or more. Above 1.4 V the FTSMPS steps up to its 1.5 V band minimum. That is outside any sane ceiling for this chip.
 
+**Update (S4OC4):** 2268 and 2349 MHz were added after all, at the owner's request, with default voltages just above 2133 (+25/+50 mV) and the ceiling raised to exactly 1.40 V, the top of the fine band. These defaults are below this estimate on purpose. Good chips have the headroom (the owner's runs 1890 at −100 mV), and anyone can tune the steps with the voltage editor. See [S4OC4.md](S4OC4.md).
+
 ## Why thermald needs its own zip
 
 thermald writes `N` to `/sys/module/msm_thermal/parameters/enabled` at startup (ChatGPT's disassembly, AUDIT.md). In this tree `set_enabled` calls `disable_msm_thermal`, which stops the polling loop and clears its limit. From then on thermald's config is the only CPU throttle. The kernel's 95/100 °C values only cover the first seconds of boot and the case where thermald dies.
