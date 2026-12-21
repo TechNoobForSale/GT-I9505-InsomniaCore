@@ -28,10 +28,13 @@ def split(d):
     check(d[576:596] == image_id(kernel, ramdisk), 'boot ID mismatch')
     check(b'magisk' in gzip.decompress(ramdisk), 'Magisk ramdisk required')
     return kernel, ramdisk
-def repack(d, kernel):
-    _, ramdisk = split(d)
+def repack(d, kernel, *, ramdisk=None):
+    _, old_ramdisk = split(d)
+    if ramdisk is None:
+        ramdisk = old_ramdisk
     header = bytearray(d[:P])
     struct.pack_into('<I', header, 8, len(kernel))
+    struct.pack_into('<I', header, 16, len(ramdisk))
     header[576:596] = image_id(kernel, ramdisk)
     out = bytes(header) + kernel.ljust(aligned(len(kernel)), b'\0')
     out += ramdisk.ljust(aligned(len(ramdisk)), b'\0') + TRAILER

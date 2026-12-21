@@ -2,6 +2,33 @@
 
 Experimental CPU build for JDCTeam Optimized LineageOS 15.1 Release 06, APQ8064AB speed bin 2 / PVS2. The running phone's complete stock voltage table matches that bin. Compiled and inspected offline. No hardware stability claim.
 
+## Integrated CPU95 image
+
+For this phone use **S4OC1-CPU95-Magisk16.img**. This variant combines the s4oc1 kernel and the thermal policy in one Android boot image. The older s4oc1-magisk16.img has the unmodified thermal settings.
+
+Place the rooted TWRP raw boot backup and its checksum sidecar under backups/lineage/ogboot/. Place original thermald.conf and thermald-8064ab.conf from the phone's /vendor/etc directory under backups/lineage/. Never commit them. After building the kernel run
+
+```sh
+python3 -B build-scripts/thermalboot.py backups/lineage/ogboot/boot.emmc.win backups/lineage
+python3 -B build-scripts/testthermal.py
+```
+
+This preserves the Magisk 16 binaries, backup data, USB configuration and every existing ramdisk file except init.qcom.rc. A new read-only /s4oc-thermal95.conf is bind-mounted over both vendor paths just after mount_all in the fs stage. The Release 06 binary references /vendor/etc/thermald.conf and starts in class main. Both stock paths remain unchanged on disk. A failed mount leaves the original vendor file visible. Do not combine with another thermal overlay.
+
+Under TWRP use Install → Install Image → the CPU95 image → Boot. Never wipe or install it to Recovery. Reboot without installing the TWRP app. The stock rooted backup restore-sidecore-magisk16.img goes to the same Boot partition to undo both changes. Keep it accessible in recovery. The rollback image is specific to this phone.
+
+After boot check Magisk, SmartPack caps, CPU hotplug, thermal daemon and file consistency. The first CPU action at 95°C requests 1026 MHz with a 90°C clear threshold. Keep Apply on Boot disabled. No intentional heating is required for verification.
+
+```sh
+adb shell uname -r
+adb shell "su -c 'magisk -v'"
+adb shell pidof thermald
+adb shell sha256sum /s4oc-thermal95.conf /vendor/etc/thermald.conf /vendor/etc/thermald-8064ab.conf
+adb shell cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq
+```
+
+The three SHA-256 values must match (d4202bc0636fa06bf5d288bbd6fa959c7f4bd44534f577d8961f8e62960d2152). A matching file checks the mounted policy, not the daemon's behavior under load. Review thermal logs for parse errors. Restore the original image if the daemon is absent or the profile fails validation. Do not assume the high thermal threshold is safe for prolonged loads.
+
 ## Build in Debian on WSL 2 or native x86-64 Linux
 
 Use a case-sensitive Linux filesystem for the source and compiler. On this workstation Debian already has both under /root/s4. For a fresh machine install build-essential, bc, libncurses-dev, libssl-dev, python3, git, patch, file, xz-utils and ca-certificates. Read the upstream toolchain provenance in build-scripts/setup.sh before running it.
@@ -34,7 +61,7 @@ These are unvalidated experimental voltages. The top point reaches the regulator
 
 The running Release 06 system reported msm_thermal enabled=N with vendor thermald running. The built-in fallback remains stock, including the 70°C frequency threshold and 80°C core threshold. The active files thermald.conf and thermald-8064ab.conf were identical. TSENS 7–10 request 1890 at 70°C, 1674 at 85°C, 1350 at 90°C, 1026 at 95°C and lower rates thereafter.
 
-`python3 build-scripts/thermal.py backups/lineage` creates an optional Magisk 16 module directory from exact original vendor files. It moves only the CPU action onset to 95°C, preserves battery commands, later limits, PMIC and shutdown, and does not change the boot image. This delays intervention with two-second polling, which can increase overshoot. The overlay has not been installed or confirmed to load before thermald. Confirm daemon startup and parsing on hardware. Other protections may still intervene earlier.
+`python3 build-scripts/thermal.py backups/lineage` creates an optional Magisk 16 module directory from exact original vendor files. It moves only the CPU action onset to 95°C, preserves battery commands, later limits, PMIC and shutdown, and does not change the boot image. This delays intervention with two-second polling, which can increase overshoot. This legacy module is unnecessary for the CPU95 image. Neither method has been verified on hardware. Confirm daemon startup and parsing on hardware. Other protections may still intervene earlier.
 
 ## Adreno 320 investigation
 
