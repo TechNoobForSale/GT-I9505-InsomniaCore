@@ -1,6 +1,6 @@
 # S4OC2: CPU overclock that boots stock, 95 °C thermal policy
 
-Built and checked offline on 2026-12-21. **Not yet tested on the phone.**
+Built and checked offline on 2026-12-21, then **flashed and verified on the phone the same day** (JDCTeam Release 06, PVS ≥ 2: boots at 1890000, `oc_unlock` 0, OC rows 1971/2052/2133 present, msm_thermal handed to thermald). 2052 MHz passes single-core on battery and all-core on the charger; all-core 2052 on battery can power the phone off through battery voltage sag (each Krait core has its own SMPS, the PMIC cuts out under the combined load). S4OC3 contains everything here unchanged; flash S4OC3 instead.
 
 S4OC2 replaces the withdrawn OC1. It is JDCTeam/platform_kernel_samsung_jf `621f0149` (SIDEcore 2.17, Release 06 config, unchanged) plus [s4oc2-kernel.patch](s4oc2-kernel.patch). The boot image keeps the owner's Magisk 16 ramdisk byte for byte. Only the kernel is replaced.
 

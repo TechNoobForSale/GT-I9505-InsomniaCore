@@ -1,6 +1,6 @@
 # S4OC3: S4OC2 plus an opt-in Adreno 320 overclock
 
-Built and checked offline on 2026-12-21. **Not yet tested on the phone.** Everything from [S4OC2](README.md) is unchanged: the CPU OC, the 95 °C thermal policy and the thermald zips. [s4oc3-kernel.patch](s4oc3-kernel.patch) is cumulative over 621f0149. Build it with `TAG=S4OC3 ./s4oc2/build.sh`.
+Built and checked offline on 2026-12-21, then **flashed and verified on the phone the same day**. Every step was measured with the hardware clock counter ([gpu_measure.sh](gpu_measure.sh)): 450.002, 487.506, 500.007, 512.507 and 525.006 MHz for steps 0 to 4, so all of them are real clocks, not table entries. 3DMark Ice Storm Unlimited at CPU 2052 MHz + GPU step 2 (500 MHz) completed cleanly: graphics score 13603 → 14448 (+6.2 %), test 1 71.96 → 76.61 fps, test 2 50.20 → 53.23 fps, physics 41.98 → 43.76 fps. Steps 3 and 4 have not been load-tested yet. Everything from [S4OC2](README.md) is unchanged: the CPU OC, the 95 °C thermal policy and the thermald zips. [s4oc3-kernel.patch](s4oc3-kernel.patch) is cumulative over 621f0149. Build it with `TAG=S4OC3 ./s4oc2/build.sh`.
 
 ## The switch
 
@@ -31,11 +31,17 @@ The four OC rows in the gfx3d table (pll15, M/N 1/2) are unreachable at boot, be
 * **SmartPack:** Tools > Custom Controls > add a **Generic** control with the path `/sys/class/kgsl/kgsl-3d0/gpu_oc` and enter 0 to 4. Keep apply-on-boot off. SmartPack's GPU page then lists the new top frequency. Leave its GPU maximum at the top so `max_gpuclk` doesn't hold the GPU back.
 * **Shell:** `echo 1 > /sys/class/kgsl/kgsl-3d0/gpu_oc`
 
+## Known behaviour
+
+* There is one PLL15, so the OC rate **replaces** 450 MHz as the top level instead of being added next to it. With the switch at 1 the list reads 487.5/320/200/128/27 MHz. The CPU rows can all be listed at once because each one is its own L value on the Krait PLLs; the GPU's only fast source is PLL15, and it can run at one rate at a time.
+* SmartPack reads `gpu_available_frequencies` once per app process. After changing `gpu_oc`, force-stop SmartPack (Android Settings > Apps) to see the new list.
+* `gpuclk` and SmartPack's overlay always report the table value. Only the debugfs counter (`gpu_measure.sh`) proves the real clock.
+
 ## Testing
 
 1. `cat /sys/class/kgsl/kgsl-3d0/gpu_oc` should read 0 after boot, and `gpu_available_frequencies` should start with 450000000.
 2. Write 1, then check `dmesg | grep "S4OC: GPU"` and confirm the frequency list now starts with 487500000.
-3. Start a GPU benchmark and run [gpu_measure.sh](gpu_measure.sh) as root. The `measure` value is the real clock from the hardware counter. It must read about 487500000 while `gpuclk` reports the top level.
+3. Run [gpu_measure.sh](gpu_measure.sh) as root. It holds the GPU on its top level (`force_rail_on`, `force_clk_on`, `min_pwrlevel 0`) because the counter reads 0 while the clock is gated, prints the real clock from the hardware counter, then restores the previous settings. It must read about 487500000 at step 1.
 4. Compare 3DMark (Slingshot or Ice Storm) at 0 and at each step. Watch for artifacts, driver resets (`dmesg | grep -i kgsl`) and freezes. A reboot always returns to 450 MHz.
 
 ## Known limits
@@ -52,3 +58,6 @@ Two independent `TAG=S4OC3` builds gave identical bytes. `TAG=S4OC2` with the up
 | Image | 17,347,772 | `727521edfddf6127af7ce3b77933d3b573c1728fb3f070d4091835c5d329813e` |
 | zImage | 7,407,032 | `6896e0d33b663a78e90a964ff3e3a557158bca4ae28cfebf0948878d6fa8fee4` |
 | S4OC3-boot.img (owner's ramdisk) | 8,943,636 | `15c5d43b40cb1c1e3cf7d78f843778f9dd51e309148c493203e4983612beccdb` |
+| S4OC3-AnyKernel3-GT-I9505-LOS15.1.zip | 8,648,907 | `d7d2c2e79737b2122dcecbd9f30ffbb908298d24fad27023c4617d07968d6726` (zip timestamps vary; `anykernel/mkzip.sh` rebuilds identical contents) |
+
+The zip installs only this zImage. Offline, its installer run against the owner's Release 06 + Magisk 16 boot image (AnyKernel3's own magiskboot under qemu) produced a boot image whose kernel equals the zImage and whose header, cmdline and ramdisk equal the original. The only byte difference from `S4OC3-boot.img` is the four `0xFF` bytes after `SEANDROIDENFORCE`, which Magisk's repacker writes as zeros; the bootloader only looks for the string.
