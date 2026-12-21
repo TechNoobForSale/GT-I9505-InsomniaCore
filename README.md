@@ -43,7 +43,7 @@ The installer replaces **only the kernel**. Your ROM's ramdisk, boot command lin
 ## Install
 
 1. In TWRP: **Backup > Boot**. This is your way back.
-2. Install `Insomniac-S4-S4OC4-GT-I9505-LOS15.1.zip`.
+2. Install `Insomniac-S4-GT-I9505-LOS15.1.zip` from the [Releases](../../releases) page.
 3. Optional, for the 95 °C throttle: install `S4OC2-thermald-95C.zip`. `S4OC2-thermald-RESTORE.zip` puts the ROM's thermald config back. The thermald zip only patches JDCTeam Release 06's own thermald config: on any other ROM it finds a different file, refuses and changes nothing.
 4. Reboot.
 

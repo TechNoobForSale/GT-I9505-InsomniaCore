@@ -65,4 +65,4 @@ Both new rates are exact: 27 × (39 + 23/27) = 1076 and 27 × (41 + 7/9) = 1128.
 | Image | 17,355,964 | `46bbdfbc5a5b7b64197cbb6a1d59192393d7d8afb9b3a026cecc1facf81d1b5c` |
 | zImage | 7,406,928 | `76f45f79e8afc9ede8a9bf7d712847215272db3572b4e6b35a62ff5ecf119c33` |
 | Insomniac-S4-S4OC4-boot.img (owner's ramdisk, not for release) | 8,943,636 | `aac5d59fdd0d62b5c66b4fa56fe1a5d97a458f841c166f420a9bf33a4ff69452` |
-| Insomniac-S4-S4OC4-GT-I9505-LOS15.1.zip | 8,648,830 | `cac786bdd46107e908bb07fedd6288eaff4f1cdbbc843abf062a1992234a75a3` (zip timestamps vary; `anykernel/mkzip.sh` rebuilds identical contents) |
+| Insomniac-S4-GT-I9505-LOS15.1.zip | 8,648,830 | `cac786bdd46107e908bb07fedd6288eaff4f1cdbbc843abf062a1992234a75a3` (zip timestamps vary; `anykernel/mkzip.sh` rebuilds identical contents) |
