@@ -1,5 +1,7 @@
 # S4OC4: Insomniac-S4, the first public release
 
+> **Superseded by [S4OC5](S4OC5.md):** the 2268 and 2349 MHz CPU steps below were replaced by 2187 and 2214 MHz after hardware testing. Everything else here still applies.
+
 S4OC4 is S4OC3 plus two CPU steps, two GPU steps and the new kernel name. Everything else is unchanged from [S4OC2](README.md) and [S4OC3](S4OC3.md): the kernel boots at stock speeds, CPU and GPU overclocks are opt-in and independent, both reset on every boot, msm_thermal is at 95/100 °C and the thermald zips are the same. [s4oc4-kernel.patch](s4oc4-kernel.patch) is cumulative over 621f0149. Build it with `TAG=S4OC4 ./s4oc2/build.sh` (now the default).
 
 ## Name

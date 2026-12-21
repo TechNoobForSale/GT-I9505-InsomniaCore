@@ -1,6 +1,6 @@
 #!/bin/bash
-# Reproducible S4OC2 / S4OC3 / S4OC4 zImage build. TAG=S4OC2, S4OC3 or S4OC4 (default).
-# S4OC4 is the first Insomniac-S4 release: uname -r 3.4.112-Insomniac-S4.
+# Reproducible S4OC2 to S4OC5 zImage build. TAG=S4OC2, S4OC3, S4OC4 or S4OC5 (default).
+# S4OC4 and later are Insomniac-S4 releases: uname -r 3.4.112-Insomniac-S4.
 #
 # Same layout and compiler wrapper as REPRODUCTION.md (codex/release06-build-audit),
 # which rebuilds the stock Release 06 zImage byte for byte. The only differences are
@@ -17,25 +17,26 @@ TC=${TC:-$HOME/s4/tc}
 WORK=${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/s4oc2.XXXXXX")}
 JOBS=${JOBS:-$(nproc)}
 BASE=621f0149bd7277fe4ddc68bb2d13befc18589cc8
-TAG=${TAG:-S4OC4}
+TAG=${TAG:-S4OC5}
 case "$TAG" in
   S4OC2) STAMP='Mon Dec 21 17:45:00 CET 2026'; WDATE='Dec 21 2026'; WTIME='17:45:00'; RDSTAMP='2026-12-21 16:45:00 UTC' ;;
   S4OC3) STAMP='Mon Dec 21 18:45:00 CET 2026'; WDATE='Dec 21 2026'; WTIME='18:45:00'; RDSTAMP='2026-12-21 17:45:00 UTC' ;;
   S4OC4) STAMP='Mon Dec 21 21:45:00 CET 2026'; WDATE='Dec 21 2026'; WTIME='21:45:00'; RDSTAMP='2026-12-21 20:45:00 UTC' ;;
+  S4OC5) STAMP='Mon Dec 21 23:45:00 CET 2026'; WDATE='Dec 21 2026'; WTIME='23:45:00'; RDSTAMP='2026-12-21 22:45:00 UTC' ;;
   *) echo "unknown TAG $TAG"; exit 1 ;;
 esac
 PATCH="$project/s4oc2/$(echo "$TAG" | tr A-Z a-z)-kernel.patch"
 
 export PATH="$TC/bin:$PATH" ARCH=arm CROSS_COMPILE=arm-linux-androideabi-
 export LC_ALL=C KBUILD_BUILD_USER=s4oc KBUILD_BUILD_HOST=claude
-# S4OC4 renames the kernel: CONFIG_LOCALVERSION "-Insomniac-S4" (the only config
-# change), no release suffix, build user/host insomniac@S4OC4.
+# S4OC4+ rename the kernel: CONFIG_LOCALVERSION "-Insomniac-S4" (the only config
+# change), no release suffix, build user/host insomniac@<TAG>.
 CONFIG_SED='s/^$/&/'
 SCMVER="-$TAG"
-if [ "$TAG" = S4OC4 ]; then
+if [ "$TAG" = S4OC4 ] || [ "$TAG" = S4OC5 ]; then
   CONFIG_SED='s/^CONFIG_LOCALVERSION=.*/CONFIG_LOCALVERSION="-Insomniac-S4"/'
   SCMVER=''
-  export KBUILD_BUILD_USER=insomniac KBUILD_BUILD_HOST=S4OC4
+  export KBUILD_BUILD_USER=insomniac KBUILD_BUILD_HOST=$TAG
 fi
 export KBUILD_BUILD_TIMESTAMP="$STAMP"
 export KBUILD_BUILD_VERSION=1
