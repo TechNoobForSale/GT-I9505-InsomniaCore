@@ -1,5 +1,7 @@
 # S4OC3: S4OC2 plus an opt-in Adreno 320 overclock
 
+> The mechanism described here is unchanged in later releases; the step list is now the one in [S4OC7](S4OC7.md).
+
 Built and checked offline on 2026-12-21, then **flashed and verified on the phone the same day**. Every step was measured with the hardware clock counter ([gpu_measure.sh](gpu_measure.sh)): 450.002, 487.506, 500.007, 512.507 and 525.006 MHz for steps 0 to 4, so all of them are real clocks, not table entries. 3DMark Ice Storm Unlimited at CPU 2052 MHz + GPU step 2 (500 MHz) completed cleanly: graphics score 13603 → 14448 (+6.2 %), test 1 71.96 → 76.61 fps, test 2 50.20 → 53.23 fps, physics 41.98 → 43.76 fps. Steps 3 and 4 have not been load-tested yet. Everything from [S4OC2](README.md) is unchanged: the CPU OC, the 95 °C thermal policy and the thermald zips. [s4oc3-kernel.patch](s4oc3-kernel.patch) is cumulative over 621f0149. Build it with `TAG=S4OC3 ./s4oc2/build.sh`.
 
 ## The switch
